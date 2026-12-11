@@ -411,3 +411,58 @@ document.addEventListener("keydown", (event) => { if (event.key === "Escape") cl
 
 renderGenres();
 render();
+
+/* ---------------- Anime (Anime3rb) ---------------- */
+(function initAnime() {
+  const data = (window.ANIME_DATA && window.ANIME_DATA.items) || [];
+  const grid = document.getElementById("anime-grid");
+  const genresBar = document.getElementById("anime-genres");
+  const moreBtn = document.getElementById("anime-more");
+  const countEl = document.getElementById("anime-count");
+  if (!grid || !data.length) return;
+
+  const state = { genre: "الكل", shown: 24 };
+
+  const counts = new Map();
+  data.forEach((a) => (a.genres || []).forEach((g) => counts.set(g, (counts.get(g) || 0) + 1)));
+  const topGenres = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map((e) => e[0]);
+  if (countEl) countEl.textContent = data.length + " عنوان";
+
+  function card(a) {
+    const img = a.posterLocal
+      ? '<img src="' + a.posterLocal + '" alt="' + a.title + '" loading="lazy" />'
+      : '<span class="fallback">🍥</span>';
+    const link = "https://anime3rb.com/titles/" + a.slug;
+    return (
+      '<article class="movie-card anime-card" data-href="' + link + '">' +
+      '<div class="poster"><span class="quality">🍥 أنمي</span>' + img + "</div>" +
+      '<div class="movie-body"><h3>' + a.title + "</h3>" +
+      '<p class="meta">' + (a.genres || []).slice(0, 2).join(" / ") + "</p></div></article>"
+    );
+  }
+
+  function render() {
+    const visible = state.genre === "الكل" ? data : data.filter((a) => (a.genres || []).includes(state.genre));
+    grid.innerHTML = visible.slice(0, state.shown).map(card).join("");
+    if (moreBtn) moreBtn.parentElement.style.display = visible.length > state.shown ? "block" : "none";
+  }
+
+  genresBar.innerHTML = ["الكل", ...topGenres]
+    .map((g) => '<button type="button" data-genre="' + g + '" class="' + (g === state.genre ? "active" : "") + '">' + g + "</button>")
+    .join("");
+
+  genresBar.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-genre]");
+    if (!b) return;
+    state.genre = b.dataset.genre;
+    state.shown = 24;
+    [...genresBar.children].forEach((n) => n.classList.toggle("active", n === b));
+    render();
+  });
+  grid.addEventListener("click", (e) => {
+    const c = e.target.closest(".anime-card");
+    if (c && c.dataset.href) window.open(c.dataset.href, "_blank", "noopener");
+  });
+  if (moreBtn) moreBtn.addEventListener("click", () => { state.shown += 24; render(); });
+  render();
+})();

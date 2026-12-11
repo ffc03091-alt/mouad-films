@@ -363,6 +363,11 @@
       .movie-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
       .poster { height: 180px; font-size: 2rem; }
     }
+    .anime-section { margin-top: 34px; }
+    .anime-genres { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 18px; }
+    .anime-genres button { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); color: #cbd5e1; padding: 7px 14px; border-radius: 999px; font-size: .82rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .anime-genres button.active { background: #f5f5f5; border-color: #f5f5f5; color: #111; }
+    .anime-grid .card-poster { aspect-ratio: 2 / 3; }
   </style>
   <!-- <style> ... (نفس التنسيقات السابقة) -->
 <style>
@@ -498,6 +503,7 @@
         <a href="#movies">أفلام</a>
         <a href="#series">مسلسلات</a>
         <a href="#matches">⚽ المباريات</a>
+        <a href="#anime">🍥 أنمي</a>
         <a href="#top">الأفضل تقييماً</a>
       </nav>
       <div class="search-box">
@@ -560,6 +566,16 @@
       <div class="loader" id="load-more-wrap"><button class="btn btn-ghost" id="load-more">تحميل المزيد</button></div>
     </section>
 
+    <section id="anime" class="anime-section">
+      <div class="section-heading">
+        <h2>🍥 الأنمي المترجم</h2>
+        <p>تشكيلة أنمي عربي — المصدر: Anime3rb · <span id="anime-count">…</span></p>
+      </div>
+      <div class="anime-genres" id="anime-genres"></div>
+      <div class="movie-grid anime-grid" id="anime-grid"></div>
+      <div class="loader"><button class="btn btn-ghost" id="anime-more">تحميل المزيد من الأنمي</button></div>
+    </section>
+
     <div class="ad-slot" role="complementary" aria-label="إعلان">
       <span data-ad-note>مساحة إعلانية — فعّل مُحجِّب الإعلانات لتصفح أنظف.</span>
       <button type="button" data-ad-blocker>احجب الإعلانات</button>
@@ -613,6 +629,7 @@
   <script src="films-data.js"></script>
   <script src="matches-data.js"></script>
   <script src="adblock.js"></script>
+  <script src="anime-data.js"></script>
   <script src="film-store.js"></script>
 </body>
 </html>
