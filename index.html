@@ -425,7 +425,42 @@
     .player-box { position: relative; background: #05080e; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
     .player-box video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #05080e; }
     .player-box video[data-empty="1"] { display: none; }
-    .player-box iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; background: #000; }
+    .player-box iframe { width: 100%; height: min(62vh, 520px); min-height: 300px; border: 0; display: block; background: #000; }
+    /* قسم المباريات */
+    .match-panel {
+      margin: 26px 0 8px; padding: 18px; border-radius: 18px;
+      background: linear-gradient(160deg, #0f1a2e 0%, #0b1220 60%);
+      border: 1px solid var(--line);
+    }
+    .match-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .match-title { margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+    .match-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 0 rgba(239,68,68,.7); animation: livePulse 1.6s infinite; }
+    @keyframes livePulse { 70% { box-shadow: 0 0 0 8px rgba(239,68,68,0); } 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); } }
+    .match-day-tabs { display: flex; gap: 6px; margin-inline-start: auto; }
+    .match-day-tabs button {
+      background: transparent; border: 1px solid var(--line); color: var(--muted);
+      border-radius: 999px; padding: 6px 14px; font-family: inherit; font-size: .78rem; cursor: pointer;
+    }
+    .match-day-tabs button.active { background: var(--primary, #e11d48); border-color: transparent; color: #fff; font-weight: 700; }
+    .match-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+    .match-card {
+      display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px;
+      background: #0e1728; border: 1px solid var(--line); cursor: pointer; text-align: right;
+      font-family: inherit; color: var(--text);
+    }
+    .match-card:hover { border-color: #3b4a63; transform: translateY(-1px); }
+    .match-card.is-live { border-color: rgba(239,68,68,.55); }
+    .match-teams { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .match-team { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+    .match-team img { width: 34px; height: 34px; object-fit: contain; }
+    .match-team span { font-size: .74rem; font-weight: 700; text-align: center; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+    .match-mid { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; }
+    .match-mid b { font-size: .95rem; }
+    .match-mid small { font-size: .68rem; color: var(--muted); }
+    .match-mid .live-tag { color: #ef4444; font-weight: 800; font-size: .68rem; }
+    .match-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .68rem; color: var(--muted); }
+    .match-foot .play-chip { color: #6ee7a8; font-weight: 700; }
+    .match-empty { color: var(--muted); font-size: .82rem; padding: 10px 2px; }
     .player-box { position: relative; }
     .player-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -462,6 +497,7 @@
       <nav class="nav-links">
         <a href="#movies">أفلام</a>
         <a href="#series">مسلسلات</a>
+        <a href="#matches">⚽ المباريات</a>
         <a href="#top">الأفضل تقييماً</a>
       </nav>
       <div class="search-box">
@@ -500,6 +536,18 @@
         <button class="tab-btn" data-type="tv">مسلسلات</button>
       </div>
     </div>
+
+    <section class="match-panel" id="matches">
+      <div class="match-top">
+        <h2 class="match-title"><span class="match-live-dot"></span> المباريات والبث المباشر</h2>
+        <div class="match-day-tabs" id="match-days">
+          <button type="button" data-day="today" class="active">اليوم</button>
+          <button type="button" data-day="tomorrow">غداً</button>
+          <button type="button" data-day="yesterday">النتائج</button>
+        </div>
+      </div>
+      <div class="match-list" id="match-list"></div>
+    </section>
 
     <div class="filters" id="genres"></div>
 
@@ -563,6 +611,7 @@
   </div>
 
   <script src="films-data.js"></script>
+  <script src="matches-data.js"></script>
   <script src="adblock.js"></script>
   <script src="film-store.js"></script>
 </body>

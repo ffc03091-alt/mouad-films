@@ -230,6 +230,78 @@ function playEmbed(url, label) {
     });
   }
 }
+
+// ⚽ قسم المباريات: الجدول + فتح البث المباشر داخل مشغّل الموقع (iframe محجوب الإعلانات)
+(function initMatches() {
+  const list = document.getElementById("match-list");
+  const tabs = document.getElementById("match-days");
+  const data = window.MATCHES_DATA;
+  if (!list || !tabs || !data || !Array.isArray(data.days)) return;
+  let currentDay = "today";
+
+  const esc = (s) => String(s == null ? "" : s);
+
+  function card(m) {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "match-card" + (m.status === "live" ? " is-live" : "");
+    const mid = m.status === "finished"
+      ? "<b>" + esc(m.score || "—") + "</b><small>انتهت</small>"
+      : m.status === "live"
+        ? "<b>" + esc(m.score || "0 - 0") + "</b><span class='live-tag'>● مباشر</span>"
+        : "<b>" + esc(m.time || "--:--") + "</b><small>" + esc(m.stat || "لم تبدأ بعد") + "</small>";
+    el.innerHTML =
+      "<div class='match-teams'>" +
+        "<div class='match-team'><img alt='' loading='lazy' src='" + esc(m.homeLogo) + "'><span>" + esc(m.home) + "</span></div>" +
+        "<div class='match-mid'>" + mid + "</div>" +
+        "<div class='match-team'><img alt='' loading='lazy' src='" + esc(m.awayLogo) + "'><span>" + esc(m.away) + "</span></div>" +
+      "</div>" +
+      "<div class='match-foot'><span>" + esc(m.league || "مباراة") + "</span>" +
+      "<span class='play-chip'>▶ " + (m.status === "soon" ? "صفحة البث" : "شاهد البث") + "</span></div>";
+    el.addEventListener("click", () => openMatch(m));
+    return el;
+  }
+
+  function render() {
+    const day = data.days.find((d) => d.key === currentDay) || data.days[0];
+    list.innerHTML = "";
+    const items = (day && day.matches) || [];
+    if (!items.length) {
+      const p = document.createElement("p");
+      p.className = "match-empty";
+      p.textContent = "ماكايناش مباريات مسجّلة فهاد اليوم دابا.";
+      list.appendChild(p);
+      return;
+    }
+    for (const m of items) list.appendChild(card(m));
+  }
+
+  tabs.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-day]");
+    if (!b) return;
+    currentDay = b.dataset.day;
+    tabs.querySelectorAll("button[data-day]").forEach((x) => x.classList.toggle("active", x === b));
+    render();
+  });
+
+  // فتح المباراة فالمشغّل: iframe مباشر بلا تفعيل إعلانات + باب ديال الرجوع
+  function openMatch(m) {
+    const modal = document.getElementById("modal");
+    document.getElementById("modal-title").textContent = m.home + " 🆚 " + m.away;
+    document.getElementById("modal-meta").innerHTML =
+      "<span>⚽ " + esc(m.league || "مباراة") + "</span><span>" + esc(m.time || "") + "</span>" +
+      "<span>" + (m.status === "live" ? "🔴 مباشر" : m.status === "finished" ? "انتهت" : "لم تبدأ بعد") + "</span>";
+    document.getElementById("modal-desc").textContent =
+      "تعرض المباراة داخل الموقع. الإعلانات والنوافذ المنبثقة محجوبة فالمشغّل.";
+    document.getElementById("player-sources").innerHTML = "";
+    modal.classList.add("open");
+    document.body.style.overflow = "hidden";
+    playEmbed(m.url, "بث مباشر");
+  }
+
+  render();
+})();
+
 // كاتمنع النقر الأيمن على الفيديو (بعض السيرفرات كاتستعملو للإعلانات)
 document.addEventListener("contextmenu", (event) => {
   if (event.target.closest && event.target.closest(".player-box")) event.preventDefault();
