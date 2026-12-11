@@ -170,6 +170,8 @@ function playUrl(url, label) {
 }
 
 // مشغّل الـ Embed: كايتحط داخل الموقع فنفس البلاصة
+// + حماية: شاشة زجاجية فوق الفيديو كاتمنع النقر على إعلانات السيرفر،
+//   وكتخلي المتصفح يطبق حجب الإعلانات (لأن النقر العشوائي كايفتح إعلانات).
 function playEmbed(url, label) {
   player.dataset.empty = "1";
   playerMsg.style.display = "none";
@@ -180,12 +182,49 @@ function playEmbed(url, label) {
     frame.id = "embed-frame";
     frame.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
     frame.allowFullscreen = true;
+    frame.setAttribute("referrerpolicy", "no-referrer");
+    frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
     box.appendChild(frame);
   }
   frame.style.display = "block";
   frame.src = url;
   frame.dataset.source = label || "";
+  showGuard(box, url);
 }
+
+// شاشة الحماية فوق مشغّل السيرفر
+function showGuard(box, url) {
+  let guard = document.getElementById("player-guard");
+  if (!guard) {
+    guard = document.createElement("div");
+    guard.id = "player-guard";
+    guard.className = "player-guard";
+    guard.innerHTML =
+      "<div class='guard-card'>" +
+      "<div class='guard-icon'>🛡️</div>" +
+      "<strong>حماية من الإعلانات</strong>" +
+      "<p>السيرفر كايحط إعلانات ونوافذ منبثقة. الحماية مفعّلة: النقر على الإعلانات ممنوع داخل المشغّل.</p>" +
+      "<div class='guard-actions'>" +
+      "<button type='button' class='btn btn-play' data-guard-play>▶ تشغيل الفيديو</button>" +
+      "<a class='btn btn-ghost' data-guard-open target='_blank' rel='noopener'>فتح في نافذة جديدة</a>" +
+      "</div></div>";
+    box.appendChild(guard);
+    guard.querySelector("[data-guard-play]").addEventListener("click", () => {
+      guard.classList.add("is-hidden");
+      // النقر على زر التشغيل جوا السيرفر (مرة واحدة فقط)
+      const f = document.getElementById("embed-frame");
+      if (f) { try { f.src = f.src; } catch (e) {} }
+    });
+  }
+  guard.classList.remove("is-hidden");
+  const link = guard.querySelector("[data-guard-open]");
+  if (link) link.href = url;
+}
+
+// كاتمنع النقر الأيمن على الفيديو (بعض السيرفرات كاتستعملو للإعلانات)
+document.addEventListener("contextmenu", (event) => {
+  if (event.target.closest && event.target.closest(".player-box")) event.preventDefault();
+});
 
 
 player.addEventListener("error", () => {
