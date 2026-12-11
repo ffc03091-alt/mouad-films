@@ -426,17 +426,12 @@
     .player-box video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #05080e; }
     .player-box video[data-empty="1"] { display: none; }
     .player-box iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; background: #000; }
-    .player-guard {
-      position: absolute; inset: 0; z-index: 5; display: grid; place-items: center;
-      background: rgba(5, 8, 14, .88); backdrop-filter: blur(3px); padding: 14px; text-align: center;
+    .player-msg .source-open {
+      display: inline-flex; align-items: center; gap: 8px; margin-top: 10px;
+      background: var(--pink, #e8375c); color: #fff; text-decoration: none;
+      padding: 10px 20px; border-radius: 999px; font-weight: 700; font-size: .85rem;
     }
-    .player-guard.is-hidden { display: none; }
-    .guard-card { max-width: 420px; }
-    .guard-icon { font-size: 1.8rem; margin-bottom: 4px; }
-    .guard-card strong { display: block; font-size: .95rem; margin-bottom: 6px; }
-    .guard-card p { margin: 0 0 12px; color: var(--muted); font-size: .78rem; line-height: 1.7; }
-    .guard-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-    .guard-actions .btn { padding: 9px 16px; font-size: .8rem; }
+    .player-msg .source-open:hover { filter: brightness(1.1); }
     .player-msg { padding: 26px 18px; text-align: center; color: var(--muted); font-size: .85rem; line-height: 1.7; }
     .player-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
     .file-btn { cursor: pointer; }
