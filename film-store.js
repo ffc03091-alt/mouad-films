@@ -210,8 +210,7 @@ function playEmbed(url, label) {
     frame.title = "مشغّل الفيلم";
     frame.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
     frame.allowFullscreen = true;
-    // sandbox بلا allow-popups: كايمنع النوافذ الإعلانية اللي كايفتحها السيرفر
-    frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
+    frame.setAttribute("referrerpolicy", "origin");
     box.appendChild(frame);
   }
   frame.style.display = "block";
