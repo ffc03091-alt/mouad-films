@@ -130,6 +130,17 @@ const SOURCES = [
   // { label: "سيرفر 3", direct: true, url: "https://cdn.example.com/films/{id}.mp4" }
 ];
 
+// ▶️ ملفات الفيديو المباشرة ديالك: كل مفتاح = رقم TMDB، والقيمة = رابط MP4 ولا HLS.
+// مثال: const DIRECT = { "1588626": "https://cdn.mysite.com/films/shazam.mp4" };
+const DIRECT = {};
+
+function findDirect(url) {
+  for (const key of Object.keys(DIRECT)) {
+    if (url.includes("/" + key) || url.endsWith(String(key))) return DIRECT[key];
+  }
+  return "";
+}
+
 function sourcesFor(item) {
   return SOURCES.map((s) => ({
     ...s,
@@ -138,6 +149,20 @@ function sourcesFor(item) {
 }
 
 const player = document.getElementById("player");
+
+// دعم ملفات HLS (.m3u8) فالمتصفحات اللي ماعندهاهاش (Chrome, Firefox)
+let hls = null;
+if (player.canPlayType("application/vnd.apple.mpegurl") === "" && location.protocol !== "file:") {
+  const s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js";
+  s.onload = () => {
+    if (window.Hls && window.Hls.isSupported()) {
+      hls = new window.Hls({ enableWorker: true });
+      player._hls = hls;
+    }
+  };
+  document.head.appendChild(s);
+}
 const playerMsg = document.getElementById("player-msg");
 const sourceList = document.getElementById("player-sources");
 
@@ -145,6 +170,7 @@ function stopPlayer() {
   const frame = document.getElementById("embed-frame");
   if (frame) frame.remove();
   try { player.pause(); } catch (e) {}
+  if (hls) { try { hls.stopLoad(); } catch (e) {} }
   player.removeAttribute("src");
   player.load();
   player.dataset.empty = "1";
@@ -169,41 +195,26 @@ function playUrl(url, label) {
   if (p && p.catch) p.catch(() => {});
 }
 
-// الطريقة الجديدة: المشغّل كايتفتح فـ Popup مستقل — الإعلانات المنبثقة ديال السيرفر
-// كايتفشلو فهاد النافذة الصغيرة، وكايبقى الموقع ديالك نظيف بلا مشغّل ولا إعلانات فوقو.
+// ▶️ المشغّل الشفاف: الفيديو كايتشغّل داخل الموقع فمشغّلنا الخاص،
+// بلا إعلانات، بلا نقر على زرار «débloquer» — لافلام اللي عندها ملف مباشر (.mp4/.m3u8).
 function playEmbed(url, label) {
   player.dataset.empty = "1";
   playerMsg.style.display = "none";
-  const box = document.querySelector(".player-box");
   const frame = document.getElementById("embed-frame");
   if (frame) frame.remove();
-  const guard = document.getElementById("player-guard");
-  if (guard) guard.remove();
-  box.classList.remove("is-popup");
-
-  // فتح Popup بالحجم الكامل ديال المشغّل
-  const w = Math.min(window.screen.availWidth, 1280);
-  const h = Math.min(window.screen.availHeight, 760);
-  const left = Math.max(0, Math.round((window.screen.availWidth - w) / 2));
-  const top = Math.max(0, Math.round((window.screen.availHeight - h) / 2));
-  const popup = window.open(url, "mf-player",
-    "popup=yes,width=" + w + ",height=" + h + ",left=" + left + ",top=" + top + ",noopener=no,menubar=no,toolbar=no,location=no,status=no");
-  if (popup) {
-    try { popup.focus(); } catch (e) {}
-    showMessage("▶ الفيلم كايتشغّل فـنافذة المشغّل المستقلة — الإعلانات المنبثقة محبوسة فيها، الموقع ديالك نظيف.");
-  } else {
-    showMessage("⚠️ المتصفح منع النافذة. اضغط ↵ على الرابط أسفله باش تشغّل الفيلم.");
+  player.dataset.hasUrl = "1";
+  const target = findDirect(url);
+  const m3u8 = /\.m3u8/i.test(target || "");
+  if (target && m3u8 && window.Hls && window.Hls.isSupported() && hls) {
+    hls.loadSource(target);
+    hls.attachMedia(player);
+    player.dataset.empty = "0";
+    const p = player.play();
+    if (p && p.catch) p.catch(() => {});
+    return;
   }
-  // رابط احتياطي داخل المشغّل
-  playerMsg.style.display = "block";
-  playerMsg.innerHTML = "";
-  const a = document.createElement("a");
-  a.href = url;
-  a.target = "_blank";
-  a.rel = "noopener";
-  a.className = "source-open";
-  a.textContent = "▶ تشغيل المشغّل في نافذة مستقلة";
-  playerMsg.appendChild(a);
+  if (target) { playUrl(target, label); return; }
+  showMessage("هاد السيرفر ديال طرف ثالث وكايطلب تفعيل الإعلانات باش يبان الفيديو. باش تشغّل الفيلم بلا إعلانات حط ملفك فـ DIRECT، ولا شغّل فيلماً من جهازك.");
 }
 // كاتمنع النقر الأيمن على الفيديو (بعض السيرفرات كاتستعملو للإعلانات)
 document.addEventListener("contextmenu", (event) => {
