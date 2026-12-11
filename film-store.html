@@ -1,635 +1,126 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mouad Films - أفلام ومسلسلات</title>
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --bg-soft: #121827;
-      --card: #161d2e;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #f43f5e;
-      --accent-2: #8b5cf6;
-      --gold: #fbbf24;
-      --line: #243046;
-    }
-
-    * { box-sizing: border-box; }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      margin: 0;
-      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      background: radial-gradient(circle at 20% 0%, #1e293b 0%, var(--bg) 55%);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
-    .page-shell { max-width: 1200px; margin: 0 auto; padding: 20px; }
-
-    /* ---------- Top bar ---------- */
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      padding: 12px 20px;
-      background: rgba(18, 24, 39, 0.85);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      backdrop-filter: blur(12px);
-      position: sticky;
-      top: 14px;
-      z-index: 20;
-      margin-bottom: 22px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--text);
-      text-decoration: none;
-    }
-
-    .brand span.logo { color: var(--accent); font-size: 1.4rem; }
-
-    .nav-links { display: flex; gap: 18px; }
-
-    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
-
-    .nav-links a:hover { color: var(--text); }
-
-    .search-box {
-      flex: 1;
-      max-width: 280px;
-      display: flex;
-      align-items: center;
-      background: #0d1322;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 8px 14px;
-      gap: 8px;
-    }
-
-    .search-box input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: var(--text);
-      font-size: 0.9rem;
-      font-family: inherit;
-    }
-
-    .search-box input::placeholder { color: var(--muted); }
-
-    /* ---------- Hero / cover ---------- */
-    .hero {
-      position: relative;
-      overflow: hidden;
-      border-radius: 26px;
-      min-height: 360px;
-      display: flex;
-      align-items: flex-end;
-      padding: 32px;
-      background:
-        linear-gradient(90deg, rgba(11,15,23,0.95) 25%, rgba(11,15,23,0.55) 60%, rgba(11,15,23,0.15) 100%),
-        linear-gradient(135deg, #3b0764 0%, #7f1d1d 60%, #f43f5e 100%);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-    }
-
-    .hero::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 80% 30%, rgba(244,63,94,0.35), transparent 55%);
-      pointer-events: none;
-    }
-
-    .hero-content { position: relative; z-index: 1; max-width: 560px; }
-
-    .hero-badge {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.2);
-      font-size: 0.78rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-
-    .hero h1 { margin: 0 0 10px; font-size: 2.5rem; line-height: 1.2; }
-
-    .hero-meta { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
-
-    .hero-meta .rating { color: var(--gold); font-weight: 700; }
-
-    .hero p { color: #cbd5e1; line-height: 1.75; margin: 0 0 20px; font-size: 0.95rem; }
-
-    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-
-    .btn {
-      cursor: pointer;
-      border: none;
-      border-radius: 999px;
-      padding: 12px 22px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      font-family: inherit;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: transform 0.15s ease, opacity 0.15s ease;
-    }
-
-    .btn:hover { transform: translateY(-1px); }
-
-    .btn-play { background: var(--accent); color: white; }
-
-    .btn-ghost { background: rgba(255,255,255,0.12); color: var(--text); border: 1px solid rgba(255,255,255,0.18); }
-
-    /* ---------- Filters ---------- */
-    .filters {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin: 26px 0 12px;
-    }
-
-    .chip {
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--bg-soft);
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.15s ease;
-    }
-
-    .chip:hover { color: var(--text); border-color: #3b4a63; }
-
-    .chip.active {
-      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
-      border-color: transparent;
-      color: white;
-    }
-
-    /* ---------- Section headings ---------- */
-    .section-heading { margin: 26px 0 14px; }
-
-    .section-heading h2 { margin: 0 0 4px; font-size: 1.35rem; }
-
-    .section-heading p { margin: 0; color: var(--muted); font-size: 0.9rem; }
-
-    /* ---------- Movie grid ---------- */
-    .movie-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 18px;
-    }
-
-    .movie-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      overflow: hidden;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-      text-align: right;
-    }
-
-    .movie-card:hover {
-      transform: translateY(-4px);
-      border-color: #3b4a63;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-    }
-
-    .poster {
-      position: relative;
-      height: 250px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 3rem;
-      background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
-    }
-
-    .poster.g1 { background: linear-gradient(160deg, #7f1d1d 0%, #1f2937 100%); }
-    .poster.g2 { background: linear-gradient(160deg, #1e3a8a 0%, #0f172a 100%); }
-    .poster.g3 { background: linear-gradient(160deg, #065f46 0%, #111827 100%); }
-    .poster.g4 { background: linear-gradient(160deg, #6b21a8 0%, #1e1b4b 100%); }
-    .poster.g5 { background: linear-gradient(160deg, #92400e 0%, #1c1917 100%); }
-    .poster.g6 { background: linear-gradient(160deg, #155e75 0%, #0f172a 100%); }
-
-    .quality {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: rgba(0,0,0,0.6);
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-    }
-
-    .rating-badge {
-      position: absolute;
-      bottom: 10px;
-      right: 10px;
-      padding: 4px 9px;
-      border-radius: 8px;
-      background: rgba(0,0,0,0.65);
-      color: var(--gold);
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .movie-body { padding: 12px 14px 14px; }
-
-    .movie-body h3 { margin: 0 0 4px; font-size: 1rem; }
-
-    .movie-body .meta { color: var(--muted); font-size: 0.8rem; margin: 0; }
-
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--muted);
-      border: 1px dashed var(--line);
-      border-radius: 18px;
-    }
-
-    /* ---------- Footer ---------- */
-    .footer { text-align: center; padding: 34px 20px 44px; color: var(--muted); font-size: 0.85rem; }
-
-    .footer a { color: var(--muted); text-decoration: none; }
-
-    /* ---------- Modal player ---------- */
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 6, 12, 0.85);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 50;
-      backdrop-filter: blur(6px);
-    }
-
-    .modal.open { display: flex; }
-
-    .modal-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      max-width: 640px;
-      width: 100%;
-      overflow: hidden;
-      box-shadow: 0 30px 80px rgba(0,0,0,0.6);
-    }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .modal-head h3 { margin: 0; font-size: 1.1rem; }
-
-    .close-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 1.4rem;
-      cursor: pointer;
-      line-height: 1;
-    }
-
-    .modal-body { padding: 20px; }
-
-    .modal-body p { color: var(--muted); line-height: 1.7; margin: 0 0 14px; }
-
-    .player-placeholder {
-      height: 220px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 10px;
-      background: radial-gradient(circle at 50% 40%, #1e293b 0%, #0b0f17 100%);
-      border: 1px solid var(--line);
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    .player-placeholder .big-play {
-      width: 62px;
-      height: 62px;
-      border-radius: 50%;
-      background: var(--accent);
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-    }
-
-    @media (max-width: 860px) {
-      .nav-links { display: none; }
-      .hero { padding: 22px; min-height: 300px; }
-      .hero h1 { font-size: 1.8rem; }
-    }
-
-    @media (max-width: 560px) {
-      .page-shell { padding: 12px; }
-      .topbar { flex-direction: column; align-items: stretch; border-radius: 20px; }
-      .topbar .search-box { max-width: none; }
-      .movie-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-      .poster { height: 180px; font-size: 2rem; }
-    }
-    .anime-section { margin-top: 34px; }
-    .anime-genres { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 18px; }
-    .anime-genres button { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); color: #cbd5e1; padding: 7px 14px; border-radius: 999px; font-size: .82rem; font-weight: 600; cursor: pointer; font-family: inherit; }
-    .anime-genres button.active { background: #f5f5f5; border-color: #f5f5f5; color: #111; }
-    .anime-grid .card-poster { aspect-ratio: 2 / 3; }
-  </style>
-  <!-- <style> ... (نفس التنسيقات السابقة) -->
-<style>
-    .poster { height: auto; aspect-ratio: 2 / 3; background: #0d1322; overflow: hidden; }
-    .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .poster .fallback { color: var(--muted); font-size: 1rem; text-align: center; padding: 10px; }
-    .tabs-line { display: flex; gap: 8px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
-    .tab-btn { border: none; background: transparent; color: var(--muted); font-weight: 700; font-family: inherit; padding: 8px 16px; border-radius: 999px; cursor: pointer; font-size: .88rem; }
-    .tab-btn.active { background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%); color: white; }
-    .loader { text-align: center; color: var(--muted); padding: 24px; }
-    .poster-link { display: block; height: 100%; }
-  </style>
-  <!-- Ad Blocker styles -->
-  <style>
-    .ad-slot {
-      position: relative;
-      margin: 22px 0;
-      padding: 18px;
-      border: 1px dashed var(--line);
-      border-radius: 18px;
-      background: rgba(18, 24, 39, 0.55);
-      text-align: center;
-      color: var(--muted);
-      font-size: .84rem;
-      line-height: 1.7;
-    }
-    .ad-slot [data-ad-blocker] { display: inline; margin-inline-start: 6px; color: var(--accent); font-weight: 700; background: none; border: 0; cursor: pointer; font-family: inherit; font-size: .84rem; }
-    .ad-slot.is-blocked { border-color: rgba(244, 63, 94, 0.5); color: #cbd5e1; }
-    .ad-slot.is-blocked::before { content: "🚫"; margin-inline-end: 6px; }
-
-    #adblock-lock {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: rgba(3, 6, 12, 0.88);
-      backdrop-filter: blur(8px);
-    }
-
-    #adblock-lock.open { display: flex; }
-
-    .lock-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      padding: 26px 22px;
-      text-align: center;
-      box-shadow: 0 30px 80px rgba(0,0,0,0.6);
-    }
-
-    .lock-card .lock-icon { font-size: 2.6rem; line-height: 1; margin-bottom: 12px; }
-    .lock-card h2 { margin: 0 0 8px; font-size: 1.2rem; }
-
-    /* ---- مشغّل الفيديو داخل الموقع ---- */
-    .player-box { position: relative; background: #05080e; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-    .player-box video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #05080e; }
-    .player-box video[data-empty="1"] { display: none; }
-    .player-box iframe { width: 100%; height: min(62vh, 520px); min-height: 300px; border: 0; display: block; background: #000; }
-    /* قسم المباريات */
-    .match-panel {
-      margin: 26px 0 8px; padding: 18px; border-radius: 18px;
-      background: linear-gradient(160deg, #0f1a2e 0%, #0b1220 60%);
-      border: 1px solid var(--line);
-    }
-    .match-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-    .match-title { margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
-    .match-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 0 rgba(239,68,68,.7); animation: livePulse 1.6s infinite; }
-    @keyframes livePulse { 70% { box-shadow: 0 0 0 8px rgba(239,68,68,0); } 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); } }
-    .match-day-tabs { display: flex; gap: 6px; margin-inline-start: auto; }
-    .match-day-tabs button {
-      background: transparent; border: 1px solid var(--line); color: var(--muted);
-      border-radius: 999px; padding: 6px 14px; font-family: inherit; font-size: .78rem; cursor: pointer;
-    }
-    .match-day-tabs button.active { background: var(--primary, #e11d48); border-color: transparent; color: #fff; font-weight: 700; }
-    .match-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
-    .match-card {
-      display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px;
-      background: #0e1728; border: 1px solid var(--line); cursor: pointer; text-align: right;
-      font-family: inherit; color: var(--text);
-    }
-    .match-card:hover { border-color: #3b4a63; transform: translateY(-1px); }
-    .match-card.is-live { border-color: rgba(239,68,68,.55); }
-    .match-teams { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .match-team { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; min-width: 0; }
-    .match-team img { width: 34px; height: 34px; object-fit: contain; }
-    .match-team span { font-size: .74rem; font-weight: 700; text-align: center; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-    .match-mid { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; }
-    .match-mid b { font-size: .95rem; }
-    .match-mid small { font-size: .68rem; color: var(--muted); }
-    .match-mid .live-tag { color: #ef4444; font-weight: 800; font-size: .68rem; }
-    .match-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .68rem; color: var(--muted); }
-    .match-foot .play-chip { color: #6ee7a8; font-weight: 700; }
-    .match-empty { color: var(--muted); font-size: .82rem; padding: 10px 2px; }
-    .player-box { position: relative; }
-    .player-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 8px 12px; background: #0b1220; border-top: 1px solid var(--line);
-      font-size: .74rem; color: #6ee7a8;
-    }
-    .player-bar .btn { padding: 6px 12px; font-size: .74rem; }
-    .player-msg .source-open {
-      display: inline-flex; align-items: center; gap: 8px; margin-top: 10px;
-      background: var(--pink, #e8375c); color: #fff; text-decoration: none;
-      padding: 10px 20px; border-radius: 999px; font-weight: 700; font-size: .85rem;
-    }
-    .player-msg .source-open:hover { filter: brightness(1.1); }
-    .player-msg { padding: 26px 18px; text-align: center; color: var(--muted); font-size: .85rem; line-height: 1.7; }
-    .player-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-    .file-btn { cursor: pointer; }
-    .source-list { margin-top: 14px; display: grid; gap: 8px; }
-    .source-list a, .source-list button {
-      display: flex; align-items: center; gap: 10px; text-align: right; width: 100%;
-      background: var(--bg-soft); border: 1px solid var(--line); border-radius: 12px;
-      padding: 10px 14px; color: var(--text); font-family: inherit; font-size: .85rem; font-weight: 600; cursor: pointer;
-    }
-    .source-list a:hover, .source-list button:hover { border-color: #3b4a63; }
-    .source-list small { color: var(--muted); font-weight: 400; margin-inline-start: auto; direction: ltr; font-size: .7rem; }
-    .source-list .dead { opacity: .45; text-decoration: line-through; }
-    .lock-card p { margin: 0 0 8px; color: var(--muted); font-size: .88rem; line-height: 1.7; }
-    .lock-card ul { list-style: none; padding: 0; margin: 0 0 18px; color: #cbd5e1; font-size: .82rem; line-height: 1.9; }
-  </style>
+  <title>Mouad Store</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="page-shell">
     <header class="topbar">
-      <a class="brand" href="#"><span class="logo">🎬</span> Mouad Films</a>
+      <a class="brand" href="#">Mouad Store</a>
       <nav class="nav-links">
-        <a href="#movies">أفلام</a>
-        <a href="#series">مسلسلات</a>
-        <a href="#matches">⚽ المباريات</a>
-        <a href="#anime">🍥 أنمي</a>
-        <a href="#top">الأفضل تقييماً</a>
+        <a href="#products">المنتجات</a>
+        <a href="#about">من نحن</a>
+        <a href="#reviews">الآراء</a>
       </nav>
-      <div class="search-box">
-        <span>🔍</span>
-        <input type="text" id="search-input" placeholder="ابحث بعنوان الفيلم أو التصنيف..." />
-      </div>
+      <a class="phone-pill" href="tel:0780301703">📞 0780301703</a>
     </header>
 
-    <div class="ad-slot" role="complementary" aria-label="إعلان">
-      <span data-ad-note>مساحة إعلانية — فعّل مُحجِّب الإعلانات لتصفح أنظف.</span>
-      <button type="button" data-ad-blocker>احجب الإعلانات</button>
-    </div>
-
-    <section class="hero" id="hero">
-      <div class="hero-content">
-        <span class="hero-badge">⭐ فيلم الشهر</span>
-        <h1 id="hero-title">...</h1>
-        <div class="hero-meta" id="hero-meta"></div>
-        <p id="hero-desc"></p>
+    <section class="hero-section">
+      <div class="hero-copy">
+        <span class="badge">أفضل الإكسسوارات والملحقات</span>
+        <h1>اكتشف أحدث منتجات الهاتف في Mouad Store</h1>
+        <p id="hero-text">اشترِ الآن أفضل المنتجات من Mouad Store مع خدمة سريعة وتوصيل ممتاز ورقم التواصل: <strong>0780301703</strong></p>
         <div class="hero-actions">
-          <button class="btn btn-play" id="hero-play">▶ شاهد الآن</button>
-          <a class="btn btn-ghost" id="hero-link" target="_blank" rel="noopener">↗ صفحة المشاهدة</a>
+          <a class="cta primary" href="#products">تسوق الآن</a>
+          <button id="change-text-btn" class="cta secondary">بدّل النص في الموقع</button>
         </div>
+        <ul class="hero-features">
+          <li>🚚 شحن سريع</li>
+          <li>💳 دفع مريح</li>
+          <li>⭐ جودة عالية</li>
+        </ul>
+      </div>
+      <div class="hero-visual">
+        <img src="images/airpods.svg" alt="منتجات Mouad Store" />
       </div>
     </section>
 
-    <div class="ad-slot" role="complementary" aria-label="إعلان">
-      <span data-ad-note>مساحة إعلانية — فعّل مُحجِّب الإعلانات لتصفح أنظف.</span>
-      <button type="button" data-ad-blocker>احجب الإعلانات</button>
-    </div>
-
-    <div class="filters" id="tabs">
-      <div class="tabs-line">
-        <button class="tab-btn active" data-type="all">الكل</button>
-        <button class="tab-btn" data-type="movie">أفلام</button>
-        <button class="tab-btn" data-type="tv">مسلسلات</button>
-      </div>
-    </div>
-
-    <section class="match-panel" id="matches">
-      <div class="match-top">
-        <h2 class="match-title"><span class="match-live-dot"></span> المباريات والبث المباشر</h2>
-        <div class="match-day-tabs" id="match-days">
-          <button type="button" data-day="today" class="active">اليوم</button>
-          <button type="button" data-day="tomorrow">غداً</button>
-          <button type="button" data-day="yesterday">النتائج</button>
-        </div>
-      </div>
-      <div class="match-list" id="match-list"></div>
+    <section class="trust-bar">
+      <div>📦 شحن سريع في المغرب</div>
+      <div>🛡️ منتجات أصلية</div>
+      <div>💬 دعم مباشر</div>
     </section>
 
-    <div class="filters" id="genres"></div>
-
-    <section id="movies">
+    <section class="products-section" id="products">
       <div class="section-heading">
-        <h2 id="grid-title">الأفلام والمسلسلات</h2>
-        <p id="grid-sub">تشكيلة من الأفلام والمسلسلات الرائجة — المصدر: WatchSeries.</p>
+        <h2>المنتجات الأكثر طلبًا</h2>
+        <p>تشكيلة مختارة بعناية لتلبي احتياجك اليومي.</p>
       </div>
-      <div class="movie-grid" id="grid"></div>
-      <div class="loader" id="load-more-wrap"><button class="btn btn-ghost" id="load-more">تحميل المزيد</button></div>
+
+      <div class="product-grid">
+        <article class="product-card" data-product="AirPods Pro 3">
+          <span class="tag">الأكثر مبيعًا</span>
+          <img src="images/airpods.svg" alt="سماعات AirPods Pro 3" />
+          <h3>AirPods Pro 3</h3>
+          <p class="price">129 د.م</p>
+          <p>سماعات أصلية بجودة ممتازة وتشغيل واضح وهادئ.</p>
+          <button class="buy-btn">اشترِ الآن</button>
+        </article>
+
+        <article class="product-card" data-product="Cable iPhone">
+          <span class="tag">جديد</span>
+          <img src="images/cable.svg" alt="كابل شحن iPhone" />
+          <h3>كابل iPhone</h3>
+          <p class="price">50 د.م</p>
+          <p>كابل شحن متين وسريع مناسب للاستخدام اليومي.</p>
+          <button class="buy-btn">اطلبه الآن</button>
+        </article>
+
+        <article class="product-card" data-product="Rass dyalo">
+          <span class="tag">عرض خاص</span>
+          <img src="images/charger.svg" alt="رأس شاحن سريع" />
+          <h3>رأس الشاحن</h3>
+          <p class="price">100 د.م</p>
+          <p>رأس شاحن قوي وسريع لتوصيل الطاقة بأمان.</p>
+          <button class="buy-btn">اشترِ الآن</button>
+        </article>
+      </div>
     </section>
 
-    <section id="anime" class="anime-section">
+    <section class="about-section" id="about">
+      <div>
+        <h2>لماذا Mouad Store؟</h2>
+        <p>نقدم لك منتجات مختارة بعناية مع خدمة عملاء ممتازة وأسعار تنافسية في المغرب.</p>
+      </div>
+      <div class="about-points">
+        <div>✅ أسعار مناسبة</div>
+        <div>✅ دعم سريع</div>
+        <div>✅ منتجات متنوعة</div>
+      </div>
+    </section>
+
+    <section class="reviews-section" id="reviews">
       <div class="section-heading">
-        <h2>🍥 الأنمي المترجم</h2>
-        <p>تشكيلة أنمي عربي — المصدر: Anime3rb · <span id="anime-count">…</span></p>
+        <h2>آراء العملاء</h2>
+        <p>عملاؤنا يثقون في منتجاتنا وخدماتنا.</p>
       </div>
-      <div class="anime-genres" id="anime-genres"></div>
-      <div class="movie-grid anime-grid" id="anime-grid"></div>
-      <div class="loader"><button class="btn btn-ghost" id="anime-more">تحميل المزيد من الأنمي</button></div>
+      <div class="review-grid">
+        <article class="review-card">
+          <p>"منتجات ممتازة وخدمة سريعة، أنصح الجميع بالتعامل مع Mouad Store."</p>
+          <strong>— محمد</strong>
+        </article>
+        <article class="review-card">
+          <p>"الجودة رائعة والطلب كان سهلًا جدًا، شكراً للفريق."</p>
+          <strong>— سارة</strong>
+        </article>
+      </div>
     </section>
 
-    <div class="ad-slot" role="complementary" aria-label="إعلان">
-      <span data-ad-note>مساحة إعلانية — فعّل مُحجِّب الإعلانات لتصفح أنظف.</span>
-      <button type="button" data-ad-blocker>احجب الإعلانات</button>
-    </div>
-
-
-    <footer class="footer">
-      <p>© 2026 Mouad Films — بيانات الأفلام من <a href="https://watchseries.bar" target="_blank" rel="noopener">WatchSeries</a> / TMDB</p>
-    </footer>
-  </div>
-
-  <div class="modal" id="modal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3 id="modal-title">اسم الفيلم</h3>
-        <button class="close-btn" id="modal-close" aria-label="إغلاق">✕</button>
+    <section class="contact-section">
+      <div>
+        <h2>للطلب أو الاستفسار</h2>
+        <p>اتصل على: <strong>0780301703</strong></p>
       </div>
-      <div class="modal-body">
-        <div class="player-box">
-          <video id="player" controls playsinline preload="metadata"></video>
-          <div class="player-msg" id="player-msg">اختر فيلماً من القائمة وشغّله هنا مباشرة.</div>
-        </div>
-        <div id="modal-meta" style="display:flex;gap:12px;flex-wrap:wrap;color:#94a3b8;font-size:.85rem;margin-top:12px;"></div>
-        <p id="modal-desc" style="margin-top:14px;"></p>
-        <div class="player-actions">
-          <label class="btn btn-ghost file-btn">
-            📂 شغّل فيلم من جهازك
-            <input type="file" id="file-picker" accept="video/*" hidden />
-          </label>
-          <a class="btn btn-ghost" id="source-link" target="_blank" rel="noopener">↗ المصدر</a>
-        </div>
-        <div id="player-sources"></div>
-      </div>
-    </div>
+      <button id="copy-phone-btn" class="cta primary">انسخ الرقم</button>
+    </section>
   </div>
 
-
-  <div id="adblock-lock" role="dialog" aria-modal="true" aria-labelledby="lock-title">
-    <div class="lock-card">
-      <div class="lock-icon">🛡️</div>
-      <h2 id="lock-title">فعّل حماية التصفح</h2>
-      <p id="lock-text">يبدو أن حجب الإعلانات غير مفعّل. للاستمرار في تصفح الموقع فعّله الآن — أو استعمل أدوات المتصفح.</p>
-      <ul>
-        <li>🖱️ اضغط الزر أسفله مباشرة</li>
-        <li>🧩 أو ثبّت إضافة uBlock Origin ثم أعد تحميل الصفحة</li>
-      </ul>
-      <button type="button" class="btn btn-play" data-ad-blocker>🛡️ تفعيل حماية الإعلانات</button>
-    </div>
-  </div>
-
-  <script src="films-data.js"></script>
-  <script src="matches-data.js"></script>
-  <script src="adblock.js"></script>
-  <script src="anime-data.js"></script>
-  <script src="film-store.js"></script>
+  <footer class="footer">
+    <p>© 2026 Mouad Store — جميع الحقوق محفوظة</p>
+  </footer>
+  <script src="script.js"></script>
 </body>
 </html>
