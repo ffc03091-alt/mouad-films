@@ -169,6 +169,8 @@ const sourceList = document.getElementById("player-sources");
 function stopPlayer() {
   const frame = document.getElementById("embed-frame");
   if (frame) frame.remove();
+  const bar = document.getElementById("player-bar");
+  if (bar) bar.remove();
   try { player.pause(); } catch (e) {}
   if (hls) { try { hls.stopLoad(); } catch (e) {} }
   player.removeAttribute("src");
@@ -195,26 +197,39 @@ function playUrl(url, label) {
   if (p && p.catch) p.catch(() => {});
 }
 
-// ▶️ المشغّل الشفاف: الفيديو كايتشغّل داخل الموقع فمشغّلنا الخاص،
-// بلا إعلانات، بلا نقر على زرار «débloquer» — لافلام اللي عندها ملف مباشر (.mp4/.m3u8).
+// ▶️ المشغّل داخل الموقع: الفيديو كايتشغّل مباشرة فالمساحة ديالنا (iframe)
+// وكاتبين فهاد النافذة حجب الإعلانات + منع النوافذ المنبثقة.
 function playEmbed(url, label) {
   player.dataset.empty = "1";
   playerMsg.style.display = "none";
-  const frame = document.getElementById("embed-frame");
-  if (frame) frame.remove();
-  player.dataset.hasUrl = "1";
-  const target = findDirect(url);
-  const m3u8 = /\.m3u8/i.test(target || "");
-  if (target && m3u8 && window.Hls && window.Hls.isSupported() && hls) {
-    hls.loadSource(target);
-    hls.attachMedia(player);
-    player.dataset.empty = "0";
-    const p = player.play();
-    if (p && p.catch) p.catch(() => {});
-    return;
+  const box = document.querySelector(".player-box");
+  let frame = document.getElementById("embed-frame");
+  if (!frame) {
+    frame = document.createElement("iframe");
+    frame.id = "embed-frame";
+    frame.title = "مشغّل الفيلم";
+    frame.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
+    frame.allowFullscreen = true;
+    // sandbox بلا allow-popups: كايمنع النوافذ الإعلانية اللي كايفتحها السيرفر
+    frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
+    box.appendChild(frame);
   }
-  if (target) { playUrl(target, label); return; }
-  showMessage("هاد السيرفر ديال طرف ثالث وكايطلب تفعيل الإعلانات باش يبان الفيديو. باش تشغّل الفيلم بلا إعلانات حط ملفك فـ DIRECT، ولا شغّل فيلماً من جهازك.");
+  frame.style.display = "block";
+  frame.src = url;
+  frame.dataset.source = label || "";
+
+  let bar = document.getElementById("player-bar");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "player-bar";
+    bar.className = "player-bar";
+    bar.innerHTML = "<span>🛡️ الإعلانات المنبثقة محجوبة</span>" +
+      "<button type='button' class='btn btn-ghost' data-fullscreen>⛶ شاشة كاملة</button>";
+    box.appendChild(bar);
+    bar.querySelector("[data-fullscreen]").addEventListener("click", () => {
+      if (box.requestFullscreen) box.requestFullscreen().catch(() => {});
+    });
+  }
 }
 // كاتمنع النقر الأيمن على الفيديو (بعض السيرفرات كاتستعملو للإعلانات)
 document.addEventListener("contextmenu", (event) => {
